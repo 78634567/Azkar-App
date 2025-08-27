@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zikr Tracker - Daily Spiritual Remembrances</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a5e63 0%, #0d8b88 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .app-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+        
+        .tracker-section {
+            flex: 1;
+            min-width: 350px;
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .azkar-section {
+            flex: 1;
+            min-width: 350px;
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            color: #1a5e63;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 2px solid #0d8b88;
+            padding-bottom: 10px;
+        }
+        
+        /* Zikr Tracker Styles */
+        .counter-display {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .counter-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1a5e63 0%, #0d8b88 100%);
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 4rem;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(13, 139, 136, 0.5);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .counter-circle:active {
+            transform: scale(0.95);
+            box-shadow: 0 4px 15px rgba(13, 139, 136, 0.4);
+        }
+        
+        .target-display {
+            text-align: center;
+            margin: 15px 0;
+            font-size: 1.2rem;
+            color: #1a5e63;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+        
+        .btn-reset {
+            background: #ff6b6b;
+            color: white;
+        }
+        
+        .btn-reset:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+        }
+        
+        .btn-complete {
+            background: #1a5e63;
+            color: white;
+        }
+        
+        .btn-complete:hover {
+            background: #0d8b88;
+            transform: translateY(-2px);
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            margin: 25px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #1a5e63, #0d8b88);
+            border-radius: 5px;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .history {
+            margin-top: 30px;
+        }
+        
+        .history h3 {
+            color: #1a5e63;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+        
+        .calendar-day {
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f5f5f5;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .completed {
+            background: #1a5e63;
+            color: white;
+        }
+        
+        /* Azkar List Styles */
+        .category-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .category-tab {
+            padding: 8px 15px;
+            background: #e0e0e0;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s;
+        }
+        
+        .category-tab.active {
+            background: #1a5e63;
+            color: white;
+        }
+        
+        .azkar-list {
+            display: none;
+        }
+        
+        .azkar-list.active {
+            display: block;
+        }
+        
+        .zikr-item {
+            background: #f9f9f9;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .zikr-arabic {
+            font-size: 1.5rem;
+            text-align: right;
+            margin-bottom: 10px;
+            color: #1a5e63;
+            line-height: 1.6;
+        }
+        
+        .zikr-transliteration {
+            font-style: italic;
+            margin-bottom: 8px;
+            color: #555;
+        }
+        
+        .zikr-translation {
+            margin-bottom: 10px;
+            color: #444;
+        }
+        
+        .zikr-virtues {
+            background: rgba(13, 139, 136, 0.1);
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+        
+        .zikr-virtues h4 {
+            color: #1a5e63;
+            margin-bottom: 5px;
+        }
+        
+        .source {
+            font-size: 0.9rem;
+            color: #777;
+            margin-top: 5px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: white;
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .counter-circle {
+                width: 150px;
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Zikr Tracker</h1>
+            <p>Track your daily spiritual remembrances with ease and devotion</p>
+        </header>
+        
+        <div class="app-container">
+            <div class="tracker-section">
+                <h2 class="section-title">Zikr Counter</h2>
+                
+                <div class="counter-display">
+                    <div class="counter-circle" id="counterCircle">
+                        <span id="count">0</span>
+                    </div>
+                </div>
+                
+                <div class="target-display">
+                    Target: <input type="number" id="targetInput" min="1" max="1000" value="33">
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress" id="progressBar"></div>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn-reset" id="resetBtn">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                    <button class="btn-complete" id="completeBtn">
+                        <i class="fas fa-check-circle"></i> Complete
+                    </button>
+                </div>
+                
+                <div class="history">
+                    <h3>Daily Completion</h3>
+                    <div class="calendar" id="calendar">
+                        <!-- Calendar will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="azkar-section">
+                <h2 class="section-title">Important Azkar & Their Virtues</h2>
+                
+                <div class="category-tabs" id="categoryTabs">
+                    <!-- Tabs will be populated by JavaScript -->
+                </div>
+                
+                <div class="azkar-container" id="azkarContainer">
+                    <!-- Azkar content will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>JazakAllahu Khairan - May Allah reward you with good</p>
+            <p>© 2023 Zikr Tracker App</p>
+        </footer>
+    </div>
+
+    <script>
+        // Zikr Tracker Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const counterCircle = document.getElementById('counterCircle');
+            const countDisplay = document.getElementById('count');
+            const resetBtn = document.getElementById('resetBtn');
+            const completeBtn = document.getElementById('completeBtn');
+            const targetInput = document.getElementById('targetInput');
+            const progressBar = document.getElementById('progressBar');
+            
+            let count = 0;
+            let target = parseInt(targetInput.value);
+            
+            // Initialize calendar
+            initCalendar();
+            
+            // Load saved count if exists
+            const savedCount = localStorage.getItem('zikrCount');
+            if (savedCount) {
+                count = parseInt(savedCount);
+                updateDisplay();
+            }
+            
+            // Counter circle click event
+            counterCircle.addEventListener('click', function() {
+                count++;
+                updateDisplay();
+                
+                // Haptic feedback simulation (vibration API)
+                if (navigator.vibrate) {
+                    navigator.vibrate(10);
+                }
+                
+                // Animation
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 100);
+                
+                // Check if target reached
+                if (count === target) {
+                    // Play completion sound (simulated with browser beep)
+                    try {
+                        const audio = new Audio("data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbVtfdJivrJBhNjVgodDbq2EcBStztvLPjFMcACFaqMfFmHw1DgAWQH2ewMivj2QuGQASTHGPq7+idEAmFgASTHGPq7+idEAmFgA=");
+                        audio.play();
+                    } catch (e) {
+                        console.log("Audio playback failed");
+                    }
+                    
+                    if (navigator.vibrate) {
+                        navigator.vibrate([100, 50, 100]);
+                    }
+                    
+                    alert(`SubhanAllah! You've completed ${target} remembrances!`);
+                }
+                
+                // Save to localStorage
+                localStorage.setItem('zikrCount', count);
+            });
+            
+            // Reset button
+            resetBtn.addEventListener('click', function() {
+                count = 0;
+                updateDisplay();
+                localStorage.setItem('zikrCount', count);
+            });
+            
+            // Complete button
+            completeBtn.addEventListener('click', function() {
+                // Log completion for today
+                const today = new Date().toDateString();
+                const completions = JSON.parse(localStorage.getItem('zikrCompletions') || '{}');
+                completions[today] = true;
+                localStorage.setItem('zikrCompletions', JSON.stringify(completions));
+                
+                // Update calendar
+                initCalendar();
+                
+                count = 0;
+                updateDisplay();
+                localStorage.setItem('zikrCount', count);
+                
+                alert("Zikr set completed and logged! May Allah accept your devotion.");
+            });
+            
+            // Target input change
+            targetInput.addEventListener('change', function() {
+                target = parseInt(this.value);
+                updateDisplay();
+            });
+            
+            function updateDisplay() {
+                countDisplay.textContent = count;
+                const progressPercent = Math.min((count / target) * 100, 100);
+                progressBar.style.width = progressPercent + '%';
+            }
+            
+            function initCalendar() {
+                const calendarEl = document.getElementById('calendar');
+                calendarEl.innerHTML = '';
+                
+                // Create calendar days for the past 30 days
+                const completions = JSON.parse(localStorage.getItem('zikrCompletions') || '{}');
+                
+                for (let i = 29; i >= 0; i--) {
+                    const date = new Date();
+                    date.setDate(date.getDate() - i);
+                    
+                    const dayEl = document.createElement('div');
+                    dayEl.className = 'calendar-day';
+                    dayEl.textContent = date.getDate();
+                    
+                    if (completions[date.toDateString()]) {
+                        dayEl.classList.add('completed');
+                    }
+                    
+                    calendarEl.appendChild(dayEl);
+                }
+            }
+            
+            // Azkar Data and Tabs
+            const azkarData = {
+                "morning": [
+                    {
+                        arabic: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ",
+                        transliteration: "Asbahna wa asbahal-mulku lillah, walhamdu lillah, la ilaha illallah wahdahu la sharika lah",
+                        translation: "We have reached the morning and at this very time all sovereignty belongs to Allah. Praise is to Allah. There is none worthy of worship except Allah, alone without partner.",
+                        virtues: "Whoever says this in the morning has attained a great reward and protection for the day.",
+                        source: "Sahih Muslim 2723"
+                    },
+                    {
+                        arabic: "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ",
+                        transliteration: "Allahumma bika asbahna, wa bika amsayna, wa bika nahya, wa bika namutu, wa ilaykan-nushur",
+                        translation: "O Allah, by Your leave we have reached the morning and by Your leave we have reached the evening, by Your leave we live and die, and unto You is our resurrection.",
+                        virtues: "Reciting this in the morning and evening affirms our dependence on Allah for all matters.",
+                        source: "At-Tirmidhi 3391"
+                    }
+                ],
+                "evening": [
+                    {
+                        arabic: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ",
+                        transliteration: "Amsayna wa amsal-mulku lillah, walhamdu lillah, la ilaha illallah wahdahu la sharika lah",
+                        translation: "We have reached the evening and at this very time all sovereignty belongs to Allah. Praise is to Allah. There is none worthy of worship except Allah, alone without partner.",
+                        virtues: "Whoever says this in the evening has attained a great reward and protection for the night.",
+                        source: "Sahih Muslim 2723"
+                    }
+                ],
+                "afterSalah": [
+                    {
+                        arabic: "أَسْتَغْفِرُ اللَّهَ (ثلاثاً) اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ",
+                        transliteration: "Astaghfirullah (three times). Allahumma antas-salam wa minkas-salam, tabarakta ya dhal-jalali wal-ikram",
+                        translation: "I seek forgiveness from Allah (three times). O Allah, You are Peace and from You comes peace. Blessed are You, O Possessor of majesty and honor.",
+                        virtues: "The Prophet (ﷺ) would say this after every prayer.",
+                        source: "Sahih Muslim 592"
+                    }
+                ],
+                "sleep": [
+                    {
+                        arabic: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",
+                        transliteration: "Bismika allahumma amutu wa ahya",
+                        translation: "In Your name, O Allah, I die and I live.",
+                        virtues: "Whoever says this when going to sleep will be protected throughout the night.",
+                        source: "Sahih al-Bukhari 6324"
+                    }
+                ],
+                "general": [
+                    {
+                        arabic: "سُبْحَانَ اللَّهِ",
+                        transliteration: "SubhanAllah",
+                        translation: "Glory be to Allah",
+                        virtues: "Reciting this 100 times a day erases 1000 sins and brings 1000 good deeds.",
+                        source: "Sahih Muslim 2071"
+                    },
+                    {
+                        arabic: "الْحَمْدُ لِلَّهِ",
+                        transliteration: "Alhamdulillah",
+                        translation: "All praise is for Allah",
+                        virtues: "These words fill the scales of good deeds on the Day of Judgment.",
+                        source: "Sahih Muslim 223"
+                    }
+                ]
+            };
+            
+            // Create category tabs
+            const categoryTabsEl = document.getElementById('categoryTabs');
+            const azkarContainerEl = document.getElementById('azkarContainer');
+            
+            const categories = [
+                { id: "morning", name: "Morning Azkar" },
+                { id: "evening", name: "Evening Azkar" },
+                { id: "afterSalah", name: "After Salah" },
+                { id: "sleep", name: "Before Sleep" },
+                { id: "general", name: "General Tasbeehat" }
+            ];
+            
+            categories.forEach((category, index) => {
+                const tab = document.createElement('div');
+                tab.className = `category-tab ${index === 0 ? 'active' : ''}`;
+                tab.dataset.category = category.id;
+                tab.textContent = category.name;
+                
+                tab.addEventListener('click', function() {
+                    // Remove active class from all tabs
+                    document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+                    // Add active class to clicked tab
+                    this.classList.add('active');
+                    // Show corresponding azkar list
+                    showAzkarList(category.id);
+                });
+                
+                categoryTabsEl.appendChild(tab);
+                
+                // Create azkar list container
+                const azkarList = document.createElement('div');
+                azkarList.className = `azkar-list ${index === 0 ? 'active' : ''}`;
+                azkarList.id = `azkar-${category.id}`;
+                azkarContainerEl.appendChild(azkarList);
+            });
+            
+            // Populate the first category
+            showAzkarList('morning');
+            
+            function showAzkarList(categoryId) {
+                // Hide all azkar lists
+                document.querySelectorAll('.azkar-list').forEach(list => {
+                    list.classList.remove('active');
+                });
+                
+                // Show selected azkar list
+                const selectedList = document.getElementById(`azkar-${categoryId}`);
+                selectedList.classList.add('active');
+                
+                // Clear previous content
+                selectedList.innerHTML = '';
+                
+                // Add azkar items
+                azkarData[categoryId].forEach(zikr => {
+                    const zikrItem = document.createElement('div');
+                    zikrItem.className = 'zikr-item';
+                    zikrItem.innerHTML = `
+                        <div class="zikr-arabic">${zikr.arabic}</div>
+                        <div class="zikr-transliteration">${zikr.transliteration}</div>
+                        <div class="zikr-translation">${zikr.translation}</div>
+                        <div class="zikr-virtues">
+                            <h4>Virtues:</h4>
+                            <p>${zikr.virtues}</p>
+                            <div class="source">Source: ${zikr.source}</div>
+                        </div>
+                    `;
+                    selectedList.appendChild(zikrItem);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
